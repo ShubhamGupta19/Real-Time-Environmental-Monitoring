@@ -45,7 +45,7 @@ def predict_datapoint():
             display="Good"
         else:
             display="Bad"
-        return render_template('Home.html', results=display)
+        return render_template('home.html', results=display)
     
 
 if __name__=="__main__":
