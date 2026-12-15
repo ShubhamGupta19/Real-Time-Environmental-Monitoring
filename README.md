@@ -1,104 +1,55 @@
-# Realtime-Environment-Monitoring
+# 🌿 Air Quality Classifier
 
-### Problem Statement
-The Air Quality Control Application aims to predict air quality using machine learning algorithms. The project addresses the challenge of determining air quality based on various parameters. The binary classification problem distinguishes whether the air quality issue is caused by specific factors (positive class) or other unrelated factors (negative class).
+![Web](https://img.shields.io/badge/Web-Flask-08675F) ![Features](https://img.shields.io/badge/Features-pandas-185C9E) ![ML](https://img.shields.io/badge/ML-scikit--learn-6343A4)
 
-### Solution Proposed 
-This project focuses on the Air Quality Control system, predicting air quality for different locations. The positive class signifies air quality issues related to specific factors, while the negative class represents issues unrelated to air quality. The primary objective is to minimize false predictions, providing accurate assessments of air quality.
+Enter a station, time, coordinates, and nitrogen dioxide reading to classify one observation. The Flask form displays **Good** for class 1 and **Bad** for the other class. The app uses a submitted observation and locally saved model files.
 
-## Tech Stack Used
-1. Python 
-2. FastAPI 
-3. Machine learning algorithms
-4. Docker
-5. MongoDB
+## Training and prediction
 
-## Infrastructure Required.
-
-1. AWS S3
-2. AWS EC2
-3. AWS ECR
-4. Git Actions
-5. Terraform
-
-## How to run?
-Before we run the project, make sure that you are having MongoDB in your local system, with Compass since we are using MongoDB for data storage. You also need AWS account to access the service like S3, ECR and EC2 instances.
-
-
-## Project Archietecture
-![image](https://user-images.githubusercontent.com/57321948/193536768-ae704adc-32d9-4c6c-b234-79c152f756c5.png)
-
-
-## Deployment Archietecture
-![image](https://user-images.githubusercontent.com/57321948/193536973-4530fe7d-5509-4609-bfd2-cd702fc82423.png)
-
-
-### Step 1: Clone the repository
-```bash
-git clone https://github.com/ShubhamGupta19/Real-Time-Environmental-Monitoring.git
+```mermaid
+flowchart TD
+    A["Station observations · CSV"] --> B["80% training · 20% test"]
+    B --> C["Fit numeric and categorical transforms"]
+    C --> D["Compare six classifiers"]
+    D --> E["Saved model and preprocessor"]
+    F["Flask form · eight fields"] --> G["Transform one observation"]
+    E --> G
+    G --> H["Display Good or Bad"]
 ```
 
-### Step 2- Create a conda environment after opening the repository
-
-```bash
-conda create -n env python=3.7.6 -y
-```
-
-```bash
-conda activate env
-```
-
-### Step 3 - Install the requirements
-```bash
-pip install -r requirements.txt
-```
-
-### Step 4 - Export the environment variable
-```bash
-export AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID>
-
-export AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY>
-
-export AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION>
-
-export MONGODB_URL="mongodb+srv://<username>:<password>@sensortopic.fulcw0i.mongodb.net/?retryWrites=true&w=majority"
-
-```
-
-### Step 5 - Run the application server
-```bash
-python app.py
-```
-
-### Step 6. Train application
-```bash
-http://localhost:8080/train
-
-```
-
-### Step 7. Prediction application
-```bash
-http://localhost:8080/predictdata
-
-```
+| Input | Processing |
+| --- | --- |
+| Station, NO₂ quality | Fill missing categories with the most frequent value, then one-hot encode and scale |
+| Longitude, latitude, NO₂ hour, NO₂ value, month, day | Fill missing values with the median and scale |
+| AirQuality | Binary training target |
 
 ## Run locally
 
-1. Check if the Dockerfile is available in the project directory
+From the repository root, use a fresh virtual environment. The training command reads [the station dataset](notebooks/data/new_air_data.csv) and writes files under `artifact/`. The parameter search can take time.
 
-2. Build the Docker image
-```
-docker build --build-arg AWS_ACCESS_KEY_ID=<AWS_ACCESS_KEY_ID> --build-arg AWS_SECRET_ACCESS_KEY=<AWS_SECRET_ACCESS_KEY> --build-arg AWS_DEFAULT_REGION=<AWS_DEFAULT_REGION> . 
-
-```
-
-3. Run the Docker image
-```
-docker run -d -p 8080:8080 <IMAGE_NAME>
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m src.components.data_ingestion
+python -m flask --app app run --port 8080
 ```
 
-To run the project execute the below commmand.
+Open [the prediction form](http://127.0.0.1:8080/predictdata). Select a station and quality category seen during training. Submit an observation and check that the result appears below the form.
 
-```
-python app.py
-```
+**Example observation** from the first row of the dataset
+
+| Station | Month | Day | Hour | NO₂ quality | NO₂ value | Longitude | Latitude |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Barcelona - Sants | 1 | 11 | 0 | Good | 84 | 2.1331 | 41.3788 |
+
+## Inspect the implementation
+
+- [Ingestion](src/components/data_ingestion.py) creates the train and test split using seed 43.
+- [Preprocessing](src/components/data_transformation.py) saves the fitted transformer as `artifact/preprocessor.pkl`.
+- [Training](src/components/model_trainer.py) compares decision trees, random forests, gradient boosting, AdaBoost, CatBoost, and XGBoost. A qualifying model is saved to `artifact/model.pkl`.
+- [Prediction](src/pipeline/predict_pipeline.py) applies the saved transformer before inference. [Flask](app.py) handles both GET and POST at `/predictdata`.
+
+## Interpreting the result
+
+The current [evaluation code](src/utils.py) uses R² on class labels to rank candidates on the test split. That score cannot be read as classification accuracy. For a reliable comparison, select models on validation folds and reserve a separate time period for reporting precision, recall, and a confusion matrix. Check how **NO₂ quality** relates to the target before using this model for forecasting.
