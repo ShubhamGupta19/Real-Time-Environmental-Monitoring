@@ -4,6 +4,12 @@
 
 Enter a station, time, coordinates, and nitrogen dioxide reading to classify one observation. The Flask form displays **Good** for class 1 and **Bad** for the other class. The app uses a submitted observation and locally saved model files.
 
+[Example](#try-the-example) · [Architecture](#training-and-prediction) · [Setup](#run-locally) · [Trade-offs](#trade-offs)
+
+## Try the example
+
+Submit one observation using categories found in the training data. Expect a **Good** or **Bad** label after the saved transformer and model run.
+
 ## Training and prediction
 
 ```mermaid
@@ -53,3 +59,7 @@ Open [the prediction form](http://127.0.0.1:8080/predictdata). Select a station 
 ## Interpreting the result
 
 The current [evaluation code](src/utils.py) uses R² on class labels to rank candidates on the test split. That score cannot be read as classification accuracy. For a reliable comparison, select models on validation folds and reserve a separate time period for reporting precision, recall, and a confusion matrix. Check how **NO₂ quality** relates to the target before using this model for forecasting.
+
+## Trade-offs
+
+The app scores supplied observations. Model evaluation needs classification metrics and a separate holdout period before treating the labels as reliable forecasts.
