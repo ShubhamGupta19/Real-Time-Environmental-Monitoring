@@ -6,6 +6,10 @@ Enter a station, time, coordinates, and nitrogen dioxide reading to classify one
 
 [Example](#try-the-example) · [Architecture](#training-and-prediction) · [Setup](#run-locally) · [Trade-offs](#trade-offs)
 
+## Tech stack flow
+
+![CSV · pandas to scikit-learn to Model artifacts to Flask](docs/tech-stack-flow.svg)
+
 ## Try the example
 
 Submit one observation using categories found in the training data. Expect a **Good** or **Bad** label after the saved transformer and model run.
