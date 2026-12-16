@@ -6,15 +6,13 @@ Enter a station, time, coordinates, and nitrogen dioxide reading to classify one
 
 [Example](#try-the-example) · [Architecture](#training-and-prediction) · [Setup](#run-locally) · [Trade-offs](#trade-offs)
 
-## Tech stack flow
-
-![CSV · pandas to scikit-learn to Model artifacts to Flask](docs/tech-stack-flow.svg)
-
 ## Try the example
 
 Submit one observation using categories found in the training data. Expect a **Good** or **Bad** label after the saved transformer and model run.
 
-## Training and prediction
+## System architecture
+
+### Training and prediction
 
 ```mermaid
 flowchart TD
@@ -32,6 +30,14 @@ flowchart TD
 | Station, NO₂ quality | Fill missing categories with the most frequent value, then one-hot encode and scale |
 | Longitude, latitude, NO₂ hour, NO₂ value, month, day | Fill missing values with the median and scale |
 | AirQuality | Binary training target |
+
+## Tech stack flow
+
+![CSV · pandas to scikit-learn to Model artifacts to Flask](docs/tech-stack-flow.svg)
+
+## Data quality and reliability
+
+Use the fitted preprocessor with the saved classifier at inference time. Reserve a separate time period and report class-level precision and recall before comparing candidate models.
 
 ## Run locally
 
